@@ -1,0 +1,26 @@
+{
+  "name": "library-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "auth-service",
+    "user-service",
+    "book-service",
+    "borrow-service",
+    "notification-service"
+  ],
+  "scripts": {
+    "bootstrap": "npm install --workspaces",
+    "dev:auth": "npm --prefix auth-service run dev",
+    "dev:user": "npm --prefix user-service run dev",
+    "dev:book": "npm --prefix book-service run dev",
+    "dev:borrow": "npm --prefix borrow-service run dev",
+    "dev:notification": "npm --prefix notification-service run dev",
+    "seed": "node seed.js",
+    "test": "node tests/run-integration.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2"
+  }
+}
