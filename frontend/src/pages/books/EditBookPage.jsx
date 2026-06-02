@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { getBook, updateBook } from '../../api/books.api';
 import { useToast } from '../../context/ToastContext';
 import Spinner from '../../components/ui/Spinner';
@@ -36,7 +36,18 @@ export default function EditBookPage() {
     getBook(id)
       .then((res) => {
         const b = res.data?.data || res.data;
-        reset(b);
+        const mapped = {
+          title: b.title || '',
+          author: b.author || '',
+          isbn: b.ISBN || '',
+          genre: b.category || '',
+          description: b.description || '',
+          publisher: b.publisher || '',
+          publishedYear: b.publishedYear || '',
+          totalCopies: b.quantity || 1,
+          language: b.language || '',
+        };
+        reset(mapped);
       })
       .catch(() => toast.error('Failed to load book'))
       .finally(() => setFetching(false));
@@ -44,7 +55,17 @@ export default function EditBookPage() {
 
   const onSubmit = async (data) => {
     try {
-      await updateBook(id, data);
+      const payload = {
+        title: data.title,
+        author: data.author,
+        ISBN: data.isbn ? data.isbn.trim() : '',
+        category: data.genre || 'Other',
+        description: data.description || '',
+        quantity: Number(data.totalCopies) || 1,
+        publishedYear: data.publishedYear ? Number(data.publishedYear) : undefined,
+        language: data.language || '',
+      };
+      await updateBook(id, payload);
       toast.success('Book updated!');
       navigate(`/books/${id}`);
     } catch (err) {
@@ -52,41 +73,51 @@ export default function EditBookPage() {
     }
   };
 
-  if (fetching) return <div className="flex justify-center py-20"><Spinner size="lg" /></div>;
+  if (fetching) return <div className="flex justify-center py-24"><Spinner size="lg" /></div>;
 
   return (
-    <div className="max-w-2xl">
-      <Link to={`/books/${id}`} className="btn-ghost btn-sm inline-flex mb-6">
-        <ArrowLeft className="w-4 h-4" /> Back to Book
+    <div className="max-w-2xl animate-fade-in-up">
+      <Link to={`/books/${id}`} className="btn-ghost btn-sm inline-flex mb-8 hover:translate-x-[-2px] transition-transform font-bold">
+        <ArrowLeft className="w-4 h-4" /> Back to Details
       </Link>
 
       <div className="page-header">
-        <h1 className="page-title">Edit Book</h1>
-        <p className="page-subtitle">Update the book's information</p>
+        <h1 className="page-title">Edit Book Details</h1>
+        <p className="page-subtitle">Update and customize the inventory information of the book</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="card p-6 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="card p-6.5 sm:p-8 space-y-5 shadow-lg border border-slate-200/50 dark:border-slate-850/50">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="form-group">
-            <label className="label">Title <span className="text-red-400">*</span></label>
+            <label className="label">Book Title <span className="text-red-400">*</span></label>
             <input {...register('title')} className={`input ${errors.title ? 'input-error' : ''}`} />
-            {errors.title && <p className="error-text">{errors.title.message}</p>}
+            {errors.title && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.title.message}
+              </p>
+            )}
           </div>
           <div className="form-group">
-            <label className="label">Author <span className="text-red-400">*</span></label>
+            <label className="label">Author / Creator <span className="text-red-400">*</span></label>
             <input {...register('author')} className={`input ${errors.author ? 'input-error' : ''}`} />
-            {errors.author && <p className="error-text">{errors.author.message}</p>}
+            {errors.author && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.author.message}
+              </p>
+            )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="form-group">
-            <label className="label">ISBN</label>
-            <input {...register('isbn')} className="input" />
+            <label className="label">ISBN Code</label>
+            <input {...register('isbn')} className="input" placeholder="e.g. 978-..." />
           </div>
           <div className="form-group">
-            <label className="label">Genre</label>
-            <select {...register('genre')} className="input">
+            <label className="label">Category Genre</label>
+            <select {...register('genre')} className="input font-semibold bg-white dark:bg-slate-900">
               <option value="">Select genre</option>
               {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
@@ -94,8 +125,8 @@ export default function EditBookPage() {
         </div>
 
         <div className="form-group">
-          <label className="label">Description</label>
-          <textarea {...register('description')} rows={3} className="input resize-none" />
+          <label className="label">Synopsis / Description</label>
+          <textarea {...register('description')} rows={4} className="input resize-none" placeholder="Update description details..." />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -110,20 +141,25 @@ export default function EditBookPage() {
           <div className="form-group">
             <label className="label">Total Copies <span className="text-red-400">*</span></label>
             <input {...register('totalCopies')} type="number" className={`input ${errors.totalCopies ? 'input-error' : ''}`} />
-            {errors.totalCopies && <p className="error-text">{errors.totalCopies.message}</p>}
+            {errors.totalCopies && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.totalCopies.message}
+              </p>
+            )}
           </div>
         </div>
 
         <div className="form-group">
-          <label className="label">Language</label>
-          <input {...register('language')} className="input" />
+          <label className="label">Language Specification</label>
+          <input {...register('language')} className="input" placeholder="e.g. English, Spanish..." />
         </div>
 
-        <div className="flex gap-3 pt-2 border-t border-gray-100 dark:border-gray-800">
-          <button type="submit" disabled={isSubmitting} className="btn-primary">
-            {isSubmitting ? <Spinner size="sm" /> : 'Save Changes'}
+        <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-850/50 justify-end">
+          <Link to={`/books/${id}`} className="btn btn-secondary">Cancel</Link>
+          <button type="submit" disabled={isSubmitting} className="btn-primary shadow-md">
+            {isSubmitting ? <Spinner size="sm" /> : <><Save className="w-4 h-4" /> Save Modifications</>}
           </button>
-          <Link to={`/books/${id}`} className="btn-secondary">Cancel</Link>
         </div>
       </form>
     </div>

@@ -86,6 +86,17 @@ export const notificationController = {
     });
   }),
 
+  markAllAsRead: asyncHandler(async (req, res) => {
+    const userId = req.user.userId;
+    const result = await notificationService.markAllAsRead(userId);
+    res.status(200).json({
+      success: true,
+      message: 'All notifications marked as read',
+      data: result
+    });
+  }),
+
+
   deleteNotification: asyncHandler(async (req, res) => {
     const { id } = req.params;
     validateObjectId(id);

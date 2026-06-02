@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Mail, Lock, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Spinner from '../../components/ui/Spinner';
@@ -34,41 +35,64 @@ export default function LoginPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-white mb-1">Sign in</h2>
-      <p className="text-sm text-gray-400 mb-6">Enter your credentials to access your account</p>
+      <h2 className="text-xl font-bold text-white mb-1">Welcome back</h2>
+      <p className="text-xs text-slate-400 mb-6">Enter your email and password to log in</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Email Field */}
         <div className="form-group">
-          <label className="label text-gray-300">Email</label>
-          <input
-            {...register('email')}
-            type="email"
-            className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.email ? 'input-error' : ''}`}
-            placeholder="you@example.com"
-          />
-          {errors.email && <p className="error-text">{errors.email.message}</p>}
+          <label className="label text-slate-400">Email Address</label>
+          <div className="relative">
+            <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+            <input
+              {...register('email')}
+              type="email"
+              className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                errors.email ? 'input-error' : ''
+              }`}
+              placeholder="you@example.com"
+            />
+          </div>
+          {errors.email && (
+            <p className="error-text">
+              <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
+        {/* Password Field */}
         <div className="form-group">
-          <label className="label text-gray-300">Password</label>
-          <input
-            {...register('password')}
-            type="password"
-            className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.password ? 'input-error' : ''}`}
-            placeholder="••••••••"
-          />
-          {errors.password && <p className="error-text">{errors.password.message}</p>}
+          <label className="label text-slate-400">Password</label>
+          <div className="relative">
+            <Lock className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+            <input
+              {...register('password')}
+              type="password"
+              className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                errors.password ? 'input-error' : ''
+              }`}
+              placeholder="••••••••"
+            />
+          </div>
+          {errors.password && (
+            <p className="error-text">
+              <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+              {errors.password.message}
+            </p>
+          )}
         </div>
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary w-full btn-lg mt-2">
-          {isSubmitting ? <Spinner size="sm" /> : 'Sign In'}
+        {/* Submit */}
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full btn-lg mt-4 shadow-xl">
+          {isSubmitting ? <Spinner size="sm" /> : 'Sign In to Account'}
         </button>
       </form>
 
-      <p className="text-center text-sm text-gray-400 mt-6">
+      <p className="text-center text-xs text-slate-400 mt-6 font-medium">
         Don't have an account?{' '}
-        <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium transition-colors">
-          Register here
+        <Link to="/register" className="text-brand-400 hover:text-brand-350 font-bold transition-colors">
+          Create one now
         </Link>
       </p>
     </div>

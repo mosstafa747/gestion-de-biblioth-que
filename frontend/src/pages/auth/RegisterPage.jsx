@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
+import { User, Mail, Lock, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Spinner from '../../components/ui/Spinner';
@@ -38,62 +39,107 @@ export default function RegisterPage() {
   return (
     <div>
       <h2 className="text-xl font-bold text-white mb-1">Create account</h2>
-      <p className="text-sm text-gray-400 mb-6">Join the library management system</p>
+      <p className="text-xs text-slate-400 mb-6">Join the library management catalog</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Full Name */}
         <div className="form-group">
-          <label className="label text-gray-300">Full Name</label>
-          <input
-            {...register('name')}
-            type="text"
-            className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.name ? 'input-error' : ''}`}
-            placeholder="John Doe"
-          />
-          {errors.name && <p className="error-text">{errors.name.message}</p>}
+          <label className="label text-slate-400">Full Name</label>
+          <div className="relative">
+            <User className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+            <input
+              {...register('name')}
+              type="text"
+              className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                errors.name ? 'input-error' : ''
+              }`}
+              placeholder="John Doe"
+            />
+          </div>
+          {errors.name && (
+            <p className="error-text">
+              <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+              {errors.name.message}
+            </p>
+          )}
         </div>
 
+        {/* Email */}
         <div className="form-group">
-          <label className="label text-gray-300">Email</label>
-          <input
-            {...register('email')}
-            type="email"
-            className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.email ? 'input-error' : ''}`}
-            placeholder="you@example.com"
-          />
-          {errors.email && <p className="error-text">{errors.email.message}</p>}
+          <label className="label text-slate-400">Email Address</label>
+          <div className="relative">
+            <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+            <input
+              {...register('email')}
+              type="email"
+              className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                errors.email ? 'input-error' : ''
+              }`}
+              placeholder="you@example.com"
+            />
+          </div>
+          {errors.email && (
+            <p className="error-text">
+              <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        {/* Passwords */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="form-group">
-            <label className="label text-gray-300">Password</label>
-            <input
-              {...register('password')}
-              type="password"
-              className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.password ? 'input-error' : ''}`}
-              placeholder="••••••••"
-            />
-            {errors.password && <p className="error-text">{errors.password.message}</p>}
+            <label className="label text-slate-400">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+              <input
+                {...register('password')}
+                type="password"
+                className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                  errors.password ? 'input-error' : ''
+                }`}
+                placeholder="••••••"
+              />
+            </div>
+            {errors.password && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.password.message}
+              </p>
+            )}
           </div>
+
           <div className="form-group">
-            <label className="label text-gray-300">Confirm</label>
-            <input
-              {...register('confirmPassword')}
-              type="password"
-              className={`input bg-gray-800 border-gray-700 text-white placeholder-gray-500 ${errors.confirmPassword ? 'input-error' : ''}`}
-              placeholder="••••••••"
-            />
-            {errors.confirmPassword && <p className="error-text">{errors.confirmPassword.message}</p>}
+            <label className="label text-slate-400">Confirm</label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+              <input
+                {...register('confirmPassword')}
+                type="password"
+                className={`input pl-10.5 bg-slate-950 border-slate-800 text-white placeholder-slate-650 focus:ring-brand-500/30 ${
+                  errors.confirmPassword ? 'input-error' : ''
+                }`}
+                placeholder="••••••"
+              />
+            </div>
+            {errors.confirmPassword && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.confirmPassword.message}
+              </p>
+            )}
           </div>
         </div>
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary w-full btn-lg mt-2">
-          {isSubmitting ? <Spinner size="sm" /> : 'Create Account'}
+        {/* Submit */}
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full btn-lg mt-4 shadow-xl">
+          {isSubmitting ? <Spinner size="sm" /> : 'Register Account'}
         </button>
       </form>
 
-      <p className="text-center text-sm text-gray-400 mt-6">
+      <p className="text-center text-xs text-slate-400 mt-6 font-medium">
         Already have an account?{' '}
-        <Link to="/login" className="text-brand-400 hover:text-brand-300 font-medium transition-colors">
+        <Link to="/login" className="text-brand-400 hover:text-brand-350 font-bold transition-colors">
           Sign in
         </Link>
       </p>

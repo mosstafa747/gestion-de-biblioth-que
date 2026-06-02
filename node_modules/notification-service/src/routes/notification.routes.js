@@ -20,6 +20,7 @@ router.post('/', authenticateInternalOrJWT, notificationController.createNotific
 
 // Client JWT routes
 router.get('/', authenticateJWT, notificationController.getUserNotifications);
+router.patch('/read-all', authenticateJWT, notificationController.markAllAsRead);
 router.get('/:id', authenticateJWT, notificationController.getNotificationById);
 router.patch('/:id/read', authenticateJWT, notificationController.markAsRead);
 router.delete('/:id', authenticateJWT, notificationController.deleteNotification);

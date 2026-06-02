@@ -50,6 +50,13 @@ export const notificationService = {
     return await notification.save();
   },
 
+  markAllAsRead: async (userId) => {
+    return await Notification.updateMany(
+      { userId, isRead: false },
+      { $set: { isRead: true } }
+    );
+  },
+
   deleteNotification: async (id) => {
     const notification = await Notification.findById(id);
     if (!notification) {

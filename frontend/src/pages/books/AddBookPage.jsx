@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Plus, AlertCircle } from 'lucide-react';
 import { createBook } from '../../api/books.api';
 import { useToast } from '../../context/ToastContext';
 import Spinner from '../../components/ui/Spinner';
@@ -21,6 +21,21 @@ const schema = z.object({
   language:      z.string().optional(),
 });
 
+const Field = ({ name, label, register, errors, type = 'text', required, children }) => (
+  <div className="form-group">
+    <label className="label">{label}{required && <span className="text-red-400 ml-0.5">*</span>}</label>
+    {children || (
+      <input {...register(name)} type={type} className={`input ${errors[name] ? 'input-error' : ''}`} />
+    )}
+    {errors[name] && (
+      <p className="error-text">
+        <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+        {errors[name].message}
+      </p>
+    )}
+  </div>
+);
+
 export default function AddBookPage() {
   const navigate = useNavigate();
   const toast    = useToast();
@@ -32,7 +47,17 @@ export default function AddBookPage() {
 
   const onSubmit = async (data) => {
     try {
-      await createBook(data);
+      const payload = {
+        title: data.title,
+        author: data.author,
+        ISBN: data.isbn ? data.isbn.trim() : '',
+        category: data.genre || 'Other',
+        description: data.description || '',
+        quantity: Number(data.totalCopies) || 1,
+        publishedYear: data.publishedYear ? Number(data.publishedYear) : undefined,
+        language: data.language || '',
+      };
+      await createBook(payload);
       toast.success('Book added successfully!');
       navigate('/books');
     } catch (err) {
@@ -40,64 +65,54 @@ export default function AddBookPage() {
     }
   };
 
-  const Field = ({ name, label, type = 'text', required, children }) => (
-    <div className="form-group">
-      <label className="label">{label}{required && <span className="text-red-400 ml-0.5">*</span>}</label>
-      {children || (
-        <input {...register(name)} type={type} className={`input ${errors[name] ? 'input-error' : ''}`} />
-      )}
-      {errors[name] && <p className="error-text">{errors[name].message}</p>}
-    </div>
-  );
-
   return (
-    <div className="max-w-2xl">
-      <Link to="/books" className="btn-ghost btn-sm inline-flex mb-6">
-        <ArrowLeft className="w-4 h-4" /> Back to Books
+    <div className="max-w-2xl animate-fade-in-up">
+      <Link to="/books" className="btn-ghost btn-sm inline-flex mb-8 hover:translate-x-[-2px] transition-transform font-bold">
+        <ArrowLeft className="w-4 h-4" /> Back to Catalog
       </Link>
 
       <div className="page-header">
-        <h1 className="page-title">Add New Book</h1>
-        <p className="page-subtitle">Fill in the details to add a book to the catalog</p>
+        <h1 className="page-title">Add Catalog Book</h1>
+        <p className="page-subtitle">Register a new book into the inventory database</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="card p-6 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="card p-6.5 sm:p-8 space-y-5 shadow-lg border border-slate-200/50 dark:border-slate-850/50">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field name="title"  label="Title"  required />
-          <Field name="author" label="Author" required />
+          <Field name="title"  label="Book Title"  required register={register} errors={errors} />
+          <Field name="author" label="Author / Creator" required register={register} errors={errors} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field name="isbn" label="ISBN">
-            <input {...register('isbn')} className={`input ${errors.isbn ? 'input-error' : ''}`} placeholder="978-..." />
+          <Field name="isbn" label="ISBN Code" register={register} errors={errors}>
+            <input {...register('isbn')} className={`input ${errors.isbn ? 'input-error' : ''}`} placeholder="e.g. 978-..." />
           </Field>
-          <Field name="genre" label="Genre">
-            <select {...register('genre')} className={`input ${errors.genre ? 'input-error' : ''}`}>
-              <option value="">Select genre</option>
+          <Field name="genre" label="Category Genre" register={register} errors={errors}>
+            <select {...register('genre')} className={`input ${errors.genre ? 'input-error' : ''} font-semibold`}>
+              <option value="">Select category</option>
               {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
           </Field>
         </div>
 
-        <Field name="description" label="Description">
-          <textarea {...register('description')} rows={3} className={`input resize-none ${errors.description ? 'input-error' : ''}`} placeholder="Book description..." />
+        <Field name="description" label="Synopsis / Description" register={register} errors={errors}>
+          <textarea {...register('description')} rows={4} className={`input resize-none ${errors.description ? 'input-error' : ''}`} placeholder="Write brief description..." />
         </Field>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Field name="publisher"     label="Publisher" />
-          <Field name="publishedYear" label="Published Year" type="number" />
-          <Field name="totalCopies"   label="Total Copies"   type="number" required />
+          <Field name="publisher"     label="Publisher" register={register} errors={errors} />
+          <Field name="publishedYear" label="Published Year" type="number" register={register} errors={errors} />
+          <Field name="totalCopies"   label="Total Copies"   type="number" required register={register} errors={errors} />
         </div>
 
-        <Field name="language" label="Language">
-          <input {...register('language')} className="input" placeholder="English" />
+        <Field name="language" label="Language Specification" register={register} errors={errors}>
+          <input {...register('language')} className="input" placeholder="e.g. English, French..." />
         </Field>
 
-        <div className="flex gap-3 pt-2 border-t border-gray-100 dark:border-gray-800">
-          <button type="submit" disabled={isSubmitting} className="btn-primary">
-            {isSubmitting ? <Spinner size="sm" /> : 'Add Book'}
+        <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-850/50 justify-end">
+          <Link to="/books" className="btn btn-secondary">Cancel</Link>
+          <button type="submit" disabled={isSubmitting} className="btn-primary shadow-md">
+            {isSubmitting ? <Spinner size="sm" /> : <><Plus className="w-4 h-4" /> Register Title</>}
           </button>
-          <Link to="/books" className="btn-secondary">Cancel</Link>
         </div>
       </form>
     </div>

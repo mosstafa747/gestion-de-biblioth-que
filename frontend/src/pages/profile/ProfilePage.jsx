@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { User, Mail, Shield, Save } from 'lucide-react';
+import { User, Mail, Shield, Save, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { updateMe } from '../../api/users.api';
@@ -10,7 +9,7 @@ import Spinner from '../../components/ui/Spinner';
 
 const schema = z.object({
   name:  z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email'),
+  email: z.string().email('Invalid email address'),
 });
 
 export default function ProfilePage() {
@@ -34,54 +33,85 @@ export default function ProfilePage() {
   };
 
   const roleBadge = {
-    admin:     'badge-danger',
-    librarian: 'badge-warning',
-    member:    'badge-info',
+    admin:     'bg-red-500/10 border-red-500/25 text-red-650 dark:text-red-400',
+    librarian: 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400',
+    member:    'bg-brand-500/10 border-brand-500/25 text-brand-600 dark:text-brand-400',
   };
 
   return (
-    <div className="max-w-xl">
+    <div className="max-w-xl animate-fade-in-up">
       <div className="page-header">
-        <h1 className="page-title">Profile</h1>
-        <p className="page-subtitle">Manage your account information</p>
+        <h1 className="page-title">Account Profile</h1>
+        <p className="page-subtitle">Control and update your profile configurations</p>
       </div>
 
-      {/* Avatar card */}
-      <div className="card p-6 flex items-center gap-5 mb-6">
-        <div className="w-20 h-20 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-3xl font-bold flex-shrink-0">
+      {/* Avatar details panel */}
+      <div className="card p-6.5 flex flex-col sm:flex-row items-center gap-5.5 mb-6 relative overflow-hidden">
+        {/* Decorative backdrop glow */}
+        <div className="absolute right-0 top-0 w-24 h-24 bg-brand-500/5 rounded-full blur-xl pointer-events-none" />
+        
+        <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-white text-3xl font-extrabold flex-shrink-0 shadow-lg shadow-brand-500/15">
           {user?.name?.charAt(0)?.toUpperCase() || 'U'}
         </div>
-        <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">{user?.name}</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1.5 mt-0.5">
-            <Mail className="w-3.5 h-3.5" /> {user?.email}
+        <div className="text-center sm:text-left">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">{user?.name}</h2>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 flex items-center justify-center sm:justify-start gap-2 mt-1">
+            <Mail className="w-4 h-4 text-slate-400" /> {user?.email}
           </p>
-          <div className="mt-2 flex items-center gap-2">
-            <Shield className="w-3.5 h-3.5 text-gray-400" />
-            <span className={`badge ${roleBadge[user?.role] || 'badge-neutral'} capitalize`}>{user?.role}</span>
+          <div className="mt-3 flex items-center justify-center sm:justify-start gap-2">
+            <Shield className="w-4 h-4 text-slate-400" />
+            <span className={`badge ${roleBadge[user?.role] || 'badge-neutral'} uppercase`}>{user?.role}</span>
           </div>
         </div>
       </div>
 
-      {/* Edit form */}
-      <div className="card p-6">
-        <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-          <User className="w-4 h-4 text-brand-500" /> Edit Information
+      {/* Edit Form */}
+      <div className="card p-6 sm:p-7.5">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-5.5 flex items-center gap-2">
+          <User className="w-4.5 h-4.5 text-brand-500" /> Profile Information
         </h3>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4.5">
           <div className="form-group">
-            <label className="label">Full Name</label>
-            <input {...register('name')} className={`input ${errors.name ? 'input-error' : ''}`} />
-            {errors.name && <p className="error-text">{errors.name.message}</p>}
+            <label className="label">Display Name</label>
+            <input 
+              {...register('name')} 
+              className={`input ${errors.name ? 'input-error' : ''}`} 
+              placeholder="Your Full Name"
+            />
+            {errors.name && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.name.message}
+              </p>
+            )}
           </div>
+          
           <div className="form-group">
-            <label className="label">Email</label>
-            <input {...register('email')} type="email" className={`input ${errors.email ? 'input-error' : ''}`} />
-            {errors.email && <p className="error-text">{errors.email.message}</p>}
+            <label className="label">Contact Mail</label>
+            <input 
+              {...register('email')} 
+              type="email" 
+              className={`input ${errors.email ? 'input-error' : ''}`} 
+              placeholder="you@domain.com"
+            />
+            {errors.email && (
+              <p className="error-text">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                {errors.email.message}
+              </p>
+            )}
           </div>
-          <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-            <button type="submit" disabled={isSubmitting} className="btn-primary">
-              {isSubmitting ? <Spinner size="sm" /> : <><Save className="w-4 h-4" /> Save Changes</>}
+          
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-850/50 flex justify-end">
+            <button type="submit" disabled={isSubmitting} className="btn-primary shadow-md">
+              {isSubmitting ? (
+                <Spinner size="sm" />
+              ) : (
+                <>
+                  <Save className="w-4 h-4" /> Save Information
+                </>
+              )}
             </button>
           </div>
         </form>

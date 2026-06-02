@@ -71,7 +71,7 @@ const USERS = [
   {
     name: 'Admin Karim',
     email: 'admin@library.dz',
-    passwordHash: hash('Admin@123'),
+    passwordHash: hash('12345678'),
     role: 'admin',
     phone: '+213 555 000 001',
     address: '12 Rue Didouche Mourad, Alger',
@@ -80,7 +80,7 @@ const USERS = [
   {
     name: 'Librarian Amina',
     email: 'librarian@library.dz',
-    passwordHash: hash('Librarian@123'),
+    passwordHash: hash('12345678'),
     role: 'librarian',
     phone: '+213 555 000 002',
     address: '7 Boulevard Zighout Youcef, Oran',
@@ -89,7 +89,7 @@ const USERS = [
   {
     name: 'Yacine Benali',
     email: 'yacine@example.com',
-    passwordHash: hash('Member@123'),
+    passwordHash: hash('12345678'),
     role: 'member',
     phone: '+213 661 234 567',
     address: '3 Cité les Orangers, Constantine',
@@ -98,7 +98,7 @@ const USERS = [
   {
     name: 'Sara Hadjadj',
     email: 'sara@example.com',
-    passwordHash: hash('Member@123'),
+    passwordHash: hash('12345678'),
     role: 'member',
     phone: '+213 770 987 654',
     address: '18 Rue Ibn Khaldoun, Annaba',
@@ -107,7 +107,7 @@ const USERS = [
   {
     name: 'Mohamed Amine Cherif',
     email: 'amine@example.com',
-    passwordHash: hash('Member@123'),
+    passwordHash: hash('12345678'),
     role: 'member',
     phone: '+213 561 111 222',
     address: "5 Avenue de l'ALN, Sétif",
@@ -116,7 +116,7 @@ const USERS = [
   {
     name: 'Fatima Zohra Kaci',
     email: 'fatima@example.com',
-    passwordHash: hash('Member@123'),
+    passwordHash: hash('12345678'),
     role: 'member',
     phone: '+213 699 333 444',
     address: '22 Rue Hassiba Ben Bouali, Tizi Ouzou',
@@ -125,7 +125,7 @@ const USERS = [
   {
     name: 'Riadh Mansouri',
     email: 'riadh@example.com',
-    passwordHash: hash('Member@123'),
+    passwordHash: hash('12345678'),
     role: 'member',
     phone: '+213 555 777 888',
     address: '8 Cité Mokhtar, Blida',
@@ -454,12 +454,12 @@ async function main() {
 
     console.log('\n✅  Seeding completed successfully!\n');
     console.log('   Login credentials:');
-    console.log('   ● Admin      → admin@library.dz       / Admin@123');
-    console.log('   ● Librarian  → librarian@library.dz   / Librarian@123');
-    console.log('   ● Member     → yacine@example.com     / Member@123');
-    console.log('   ● Member     → sara@example.com       / Member@123');
-    console.log('   ● Member     → amine@example.com      / Member@123');
-    console.log('   ● Member     → fatima@example.com     / Member@123');
+    console.log('   ● Admin      → admin@library.dz       / 12345678');
+    console.log('   ● Librarian  → librarian@library.dz   / 12345678');
+    console.log('   ● Member     → yacine@example.com     / 12345678');
+    console.log('   ● Member     → sara@example.com       / 12345678');
+    console.log('   ● Member     → amine@example.com      / 12345678');
+    console.log('   ● Member     → fatima@example.com     / 12345678');
     console.log('═══════════════════════════════════════════════\n');
   } catch (err) {
     console.error('\n❌  Seeding failed:', err.message);

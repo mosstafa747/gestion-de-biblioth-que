@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { login as apiLogin, register as apiRegister, getMe } from '../api/auth.api';
 import { getErrorMessage } from '../api/client';
@@ -27,21 +28,35 @@ export function AuthProvider({ children }) {
 
   // Verify token on mount
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) { setLoading(false); return; }
-    getMe()
-      .then((res) => {
-        const u = res.data?.data || res.data?.user || res.data;
-        const normalized = normalizeUser(u);
-        setUser(normalized);
-        localStorage.setItem('user', JSON.stringify(normalized));
-      })
-      .catch(() => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+    let isMounted = true;
+    Promise.resolve().then(() => {
+      if (!isMounted) return;
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+      getMe()
+        .then((res) => {
+          if (!isMounted) return;
+          const u = res.data?.data || res.data?.user || res.data;
+          const normalized = normalizeUser(u);
+          setUser(normalized);
+          localStorage.setItem('user', JSON.stringify(normalized));
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setUser(null);
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
+        });
+    });
+    return () => {
+      isMounted = false;
+    };
   }, [normalizeUser]);
 
   const login = useCallback(async (credentials) => {
@@ -61,7 +76,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const msg = getErrorMessage(err);
       setError(msg);
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
   }, [normalizeUser]);
 
@@ -82,7 +97,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const msg = getErrorMessage(err);
       setError(msg);
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
   }, [normalizeUser]);
 
